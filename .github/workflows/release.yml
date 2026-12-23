@@ -1,0 +1,98 @@
+name: Release Package
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag name (for manual test/run)'
+        required: false
+        default: 'v0.0.0-manual'
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build taskbar_thumbbar.dll
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          cargo build --release --manifest-path "tools/taskbar_thumbbar/Cargo.toml"
+
+      - name: Download latest mpv and yt-dlp
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $headers = @{ 'User-Agent' = 'mpv-custom-kit-release' }
+          if ($env:GITHUB_TOKEN) {
+            $headers['Authorization'] = "Bearer $env:GITHUB_TOKEN"
+          }
+
+          $pkgDir = "dist_pkg"
+          $tmpDir = "tmp_dl"
+          New-Item -ItemType Directory -Path $pkgDir, $tmpDir -Force | Out-Null
+
+          Write-Host "Fetching latest mpv-winbuild release..."
+          $release = Invoke-RestMethod -Uri "https://api.github.com/repos/zhongfly/mpv-winbuild/releases/latest" -Headers $headers
+          $mpvAsset = $release.assets | Where-Object { $_.name -match '^mpv-x86_64-\d+.*\.7z$' -and $_.name -notmatch '-v3-' -and $_.name -notmatch 'dev' } | Select-Object -First 1
+          if (-not $mpvAsset) {
+            $mpvAsset = $release.assets | Where-Object { $_.name -match '^mpv-x86_64-.*\.7z$' -and $_.name -notmatch 'dev' } | Select-Object -First 1
+          }
+          if (-not $mpvAsset) {
+            throw "Could not find mpv-x86_64 archive in zhongfly/mpv-winbuild latest release."
+          }
+
+          $mpvArchive = Join-Path $tmpDir $mpvAsset.name
+          Write-Host "Downloading $($mpvAsset.name)..."
+          Invoke-WebRequest -Uri $mpvAsset.browser_download_url -OutFile $mpvArchive
+
+          Write-Host "Extracting mpv archive..."
+          7z x $mpvArchive "-o$pkgDir" -y | Out-Null
+
+          Write-Host "Downloading latest yt-dlp.exe..."
+          Invoke-WebRequest -Uri "https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe" -OutFile (Join-Path $pkgDir "yt-dlp.exe")
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Overlay custom configuration and scripts
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pkgDir = "dist_pkg"
+
+          Copy-Item -Path "portable_config" -Destination $pkgDir -Recurse -Force
+          Copy-Item -Path "tools/taskbar_thumbbar/target/release/taskbar_thumbbar.dll" -Destination (Join-Path $pkgDir "portable_config/scripts/taskbar_thumbbar/taskbar_thumbbar.dll") -Force
+          Copy-Item -Path "installer" -Destination $pkgDir -Recurse -Force
+          Copy-Item -Path "licenses" -Destination $pkgDir -Recurse -Force
+          Copy-Item -Path "mpv-register.bat", "mpv-unregister.bat", "updater.bat", "LICENSE", "THIRD_PARTY_LICENSES.txt" -Destination $pkgDir -Force
+          New-Item -ItemType Directory -Path (Join-Path $pkgDir "screenshots") -Force | Out-Null
+
+          $tag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $zipNameWithTag = "mpv-custom-kit-$tag-windows-x64.zip"
+          $zipNameFixed = "mpv-custom-kit-windows-x64.zip"
+
+          7z a -tzip $zipNameWithTag ".\$pkgDir\*" -mx=5 | Out-Null
+          Copy-Item $zipNameWithTag -Destination $zipNameFixed -Force
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            mpv-custom-kit-*-windows-x64.zip
+            mpv-custom-kit-windows-x64.zip
+          draft: false
+          prerelease: false
+          generate_release_notes: true

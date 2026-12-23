@@ -1,0 +1,27 @@
+# Binaries & archives (bundled via GitHub Releases)
+mpv.exe
+mpv.com
+yt-dlp.exe
+yt-dlp*.exe
+youtube-dl.exe
+deno.exe
+*.7z
+*.zip
+7z/
+
+# Local docs, screenshots, runtime data
+doc/
+screenshots/
+portable_config/watch_later/
+*.log
+
+# Build / packaging temporary directory
+dist_pkg/
+tmp_dl/
+/tools/taskbar_thumbbar/target/
+portable_config/scripts/taskbar_thumbbar/taskbar_thumbbar.dll
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini

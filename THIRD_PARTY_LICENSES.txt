@@ -1,0 +1,29 @@
+THIRD-PARTY SOFTWARE NOTICES AND INFORMATION
+
+This project incorporates or bundles components from the following third-party
+open source projects:
+
+1. mpv (bundled in release archives)
+   - Repository: https://github.com/mpv-player/mpv
+   - License: GPL-2.0-or-later / LGPL-2.1-or-later
+   - Source builds (Windows): https://github.com/zhongfly/mpv-winbuild
+
+2. mpv-winbuild & updater.ps1 (zhongfly)
+   - Repository: https://github.com/zhongfly/mpv-winbuild
+   - License: MIT License (see licenses/mpv-winbuild-MIT.txt)
+
+3. yt-dlp (bundled in release archives)
+   - Repository: https://github.com/yt-dlp/yt-dlp
+   - License: The Unlicense
+
+4. uosc (including modified elements)
+   - Repository: https://github.com/tomasklaen/uosc
+   - License: LGPL-2.1-only (see licenses/uosc-LGPL-2.1.txt)
+
+5. thumbfast
+   - Repository: https://github.com/po5/thumbfast
+   - License: Mozilla Public License 2.0 (see licenses/thumbfast-MPL-2.0.txt)
+
+6. Anime4K Shaders
+   - Repository: https://github.com/bloc97/Anime4K
+   - License: MIT License (see licenses/Anime4K-MIT.txt)
