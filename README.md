@@ -20,6 +20,7 @@ Windows 向けのポータブル `mpv` カスタム構成です。`uosc` ベー�
 - スクリーンショットは、ポータブルフォルダ直下の `screenshots/` に 10-bit AVIF（`yuv420p10le`）形式で保存されます。
 - 初期設定は「単体ループ ON / フォルダ連続再生 OFF」です。`p` キーまたは右側ボタンで切り替えられます。
 - マウスカーソルを 3 秒動かさないと UI は自動的に非表示になります。
+- YouTube の URL を開くと、内蔵の `yt_fast`（InnerTube + ローカル先読みプロキシ）で高速再生を試みます。非対応の動画や他サイトは自動で `yt-dlp` にフォールバックします。
 
 ### 主な UI・独自操作
 
@@ -90,6 +91,66 @@ Windows 向けのポータブル `mpv` カスタム構成です。`uosc` ベー�
 | `2` | ウィンドウ最小化 |
 
 ※ 誤操作防止のため、`[`、`]`、`o`、`O`、`b`、`x`、`X`、`z`、`Z`、`r`、`R` は無効化しています。
+
+## カスタマイズ・編集方法
+
+設定ファイルはいずれもメモ帳などのテキストエディタで編集できます。変更を反映するには `mpv` を再起動してください。
+
+### ショートカットキーの変更（`portable_config/input.conf`）
+
+1 行ごとに `キー コマンド` の形式で記述します。無効化したいキーは `ignore` を指定します。
+
+```ini
+# 例：上下矢印キーの音量刻みを 5 から 2 に変更
+UP add volume 2
+DOWN add volume -2
+
+# 例：無効化しているキー（[ や ]）をコメントアウトして戻す
+# [ ignore
+# ] ignore
+
+# 例：f キーでフルスクリーン切り替えを追加
+f cycle fullscreen
+```
+
+一部の操作はスクリプト内に直接キーが割り当てられています。変更したい場合は各 `.lua` ファイルを編集してください。
+
+| 対象 | ファイル |
+|---|---|
+| Space / 左クリック長押しで 2 倍速 | `portable_config/scripts/hold_speed.lua` |
+| `p` / `P`（単体ループ / フォルダ連続再生） | `portable_config/scripts/autoload_toggle.lua` |
+| `a` / `A` / `u` / `U`（Anime4K 切り替え） | `portable_config/scripts/anime4k_toggle.lua` |
+
+### 基本設定の変更（`portable_config/mpv.conf`）
+
+| 項目 | 設定例 | 説明 |
+|---|---|---|
+| 初期ウィンドウサイズ | `window-scale=0.7` | 起動時の倍率（`0.5`〜`1.0` など） |
+| 枠なし表示 | `border=no` | `yes` にすると通常のタイトルバー付き |
+| 単体ループ | `loop-file=inf` | `no` にすると再生終了後に停止 |
+| 初期音量 / 上限 | `volume=70` / `volume-max=250` | 起動時の音量とブースト上限（%） |
+| 字幕の初期表示 | `sub-visibility=no` | `yes` にすると起動時から表示 |
+| 字幕背景枠 | `sub-border-style=background-box` | `outline-and-shadow` にすると通常の縁取り |
+| スクショ保存先 | `screenshot-directory=~~/../screenshots` | 任意のフォルダパスに変更可能 |
+| スクショ形式 | `screenshot-format=avif` | `png` や `jpg` にも変更可能 |
+| カーソル自動非表示 | `cursor-autohide=3000` | ミリ秒単位（`3000` = 3 秒） |
+
+### UI 設定の変更（`portable_config/script-opts/`）
+
+- **`uosc.conf`**：UI 全体の見た目や動作
+  - `timeline_size=35`（シークバーの太さ）
+  - `volume_size=28`（音量スライダーの大きさ）
+  - `autohide=yes`（`no` にするとカーソル停止時の自動非表示を無効化）
+  - `controls=...`（下部コントロールボタンの並び順）
+- **`thumbfast.conf`**：シークバー上のサムネイルプレビュー設定
+- **`stats.conf`**：`i` / `v` キーで表示される再生統計の見た目
+
+### 機能の有効・無効切り替え（`portable_config/scripts/`）
+
+不要なスクリプトは、ファイルを削除するか拡張子を `.lua.disabled` に変更すると無効化できます。
+
+- **YouTube 高速再生（`yt_fast`）を無効にして常に `yt-dlp` を使う場合**：`portable_config/scripts/yt_fast/` フォルダごと別の場所へ移動するか削除します。
+- **タスクバーボタン・ホイール音量調整を無効にする場合**：`portable_config/scripts/taskbar_thumbbar/` フォルダごと別の場所へ移動するか削除します。
 
 ## ライセンス
 
