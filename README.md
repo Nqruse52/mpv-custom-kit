@@ -4,7 +4,7 @@ Windows 向けのポータブル `mpv` カスタム構成です。`uosc` ベー�
 
 ## インストール方法
 
-1. [Releases](https://github.com/Nqruse52/mpv-custom-kit/releases/latest) から `mpv-custom-kit-windows-x64.zip`（またはバージョン付きの zip）をダウンロードします。
+1. [Releases](https://github.com/Nqruse52/mpv-custom-kit/releases/latest) から `mpv-custom-kit-v*.zip` をダウンロードします。
 2. 好きなフォルダに展開します（ポータブル構成のため、フォルダごと移動しても動作します）。
 3. フォルダ内の `mpv.exe` を起動して使用します。
 

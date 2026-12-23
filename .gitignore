@@ -20,6 +20,8 @@ dist_pkg/
 tmp_dl/
 /tools/taskbar_thumbbar/target/
 portable_config/scripts/taskbar_thumbbar/taskbar_thumbbar.dll
+/tools/yt_fast/target/
+portable_config/scripts/yt_fast/yt_fast.dll
 
 # OS files
 .DS_Store
