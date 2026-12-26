@@ -27,3 +27,19 @@ open source projects:
 6. Anime4K Shaders
    - Repository: https://github.com/bloc97/Anime4K
    - License: MIT License (see licenses/Anime4K-MIT.txt)
+
+7. wgpu (statically linked in anime4k_shot.dll)
+   - Repository: https://github.com/gfx-rs/wgpu
+   - License: MIT OR Apache-2.0
+
+8. SVT-AV1 / shiguredo_svt_av1 (statically linked in anime4k_shot.dll)
+   - Repository: https://gitlab.com/AOMediaCodec/SVT-AV1 / https://github.com/shiguredo/svt-av1-rs
+   - License: BSD-3-Clause-Clear / Apache-2.0
+
+9. libwebp / webp (statically linked in anime4k_shot.dll)
+   - Repository: https://chromium.googlesource.com/webm/libwebp / https://github.com/jaredforth/webp
+   - License: BSD-3-Clause / MIT OR Apache-2.0
+
+10. avif-serialize (statically linked in anime4k_shot.dll)
+    - Repository: https://github.com/kornelski/avif-serialize
+    - License: BSD-3-Clause

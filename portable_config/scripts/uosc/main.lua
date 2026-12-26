@@ -309,6 +309,7 @@ function create_default_menu_items()
 		{title = t('Stream quality'), value = 'script-binding uosc/stream-quality'},
 		{title = t('Playlist'), value = 'script-binding uosc/items'},
 		{title = t('Chapters'), value = 'script-binding uosc/chapters'},
+		{title = 'Screenshot format', hint = 'WebP / AVIF', value = 'script-message-to anime4k_shot open-format-menu'},
 		{
 			title = t('Navigation'),
 			items = {

@@ -17,13 +17,15 @@ Windows 向けのポータブル `mpv` カスタム構成です。`uosc` ベー�
 ## 使い方
 
 - 動画ファイルを `mpv.exe` にドラッグ＆ドロップするか、関連付け後にダブルクリックして再生します。
-- スクリーンショットは、ポータブルフォルダ直下の `screenshots/` に 10-bit AVIF（`yuv420p10le`）形式で保存されます。
+- スクリーンショットは、ポータブルフォルダ直下の `screenshots/` に保存されます。既定は汎用性が高く高速な **WebP** 形式で、左上メニュー（`Screenshot format`）から **10-bit AVIF（`SVT-AV1`）** へ 1 クリックで切り替え・自動保存できます。
+- **Anime4K が ON の状態で `s` キーを押すと**、ウィンドウサイズに依存せず、内蔵の `anime4k_shot`（Vulkan / DirectX 12 自動対応）により字幕・UI なしで **Anime4K 反映済みの 4K 画像** を裏スレッドで高速保存します（YouTube 再生にも対応、mpv 終了時も未完了分を保存し切ってから終了）。
 - 初期設定は「単体ループ ON / フォルダ連続再生 OFF」です。`p` キーまたは右側ボタンで切り替えられます。
 - マウスカーソルを 3 秒動かさないと UI は自動的に非表示になります。
 - YouTube の URL を開くと、内蔵の `yt_fast`（InnerTube + ローカル先読みプロキシ）で高速再生を試みます。非対応の動画や他サイトは自動で `yt-dlp` にフォールバックします。
 
 ### 主な UI・独自操作
 
+- **左上メニュー**：`Screenshot format` からスクリーンショット形式（WebP / 10-bit AVIF）を切り替え・自動保存
 - **シークバー左下ボタン**：最初に戻る / 5 秒戻す / 5 秒進む
 - **右側ボタン群**：Anime4K ON/OFF、スクリーンショット、字幕表示切替、最前面固定、ウィンドウサイズ（0.6 倍 / 0.7 倍）、フォルダ連続再生／単体ループ切替
 - **画面最下部中央**：再生速度スライダー
@@ -72,7 +74,7 @@ Windows 向けのポータブル `mpv` カスタム構成です。`uosc` ベー�
 
 | キー | 動作 |
 |---|---|
-| `s` | スクリーンショット（映像のみ・字幕なし） |
+| `s` | スクリーンショット（映像のみ・字幕なし。Anime4K ON 時はシェーダー反映の 4K 保存） |
 | `Ctrl+s` | スクリーンショット（字幕あり） |
 | `a` / `u` | Anime4K ON / OFF（Ultra Mode A） |
 | `A` / `U` | Anime4K モード順次切り替え（OFF → Mode A → B → C → OFF） |
@@ -132,7 +134,7 @@ f cycle fullscreen
 | 字幕の初期表示 | `sub-visibility=no` | `yes` にすると起動時から表示 |
 | 字幕背景枠 | `sub-border-style=background-box` | `outline-and-shadow` にすると通常の縁取り |
 | スクショ保存先 | `screenshot-directory=~~/../screenshots` | 任意のフォルダパスに変更可能 |
-| スクショ形式 | `screenshot-format=avif` | `png` や `jpg` にも変更可能 |
+| スクショ形式 | `screenshot-format=webp` | 左上メニュー `Screenshot format` から WebP / 10-bit AVIF を切替・自動保存可能 |
 | カーソル自動非表示 | `cursor-autohide=3000` | ミリ秒単位（`3000` = 3 秒） |
 
 ### UI 設定の変更（`portable_config/script-opts/`）
@@ -144,6 +146,7 @@ f cycle fullscreen
   - `controls=...`（下部コントロールボタンの並び順）
 - **`thumbfast.conf`**：シークバー上のサムネイルプレビュー設定
 - **`stats.conf`**：`i` / `v` キーで表示される再生統計の見た目
+- **`anime4k_shot.json`**：メニューから形式を切り替えると自動生成され、画質（`webp_quality` / `avif_crf`）や圧縮レベル（`webp_compression` / `avif_preset`）を細かく調整可能
 
 ### 機能の有効・無効切り替え（`portable_config/scripts/`）
 
@@ -151,6 +154,7 @@ f cycle fullscreen
 
 - **YouTube 高速再生（`yt_fast`）を無効にして常に `yt-dlp` を使う場合**：`portable_config/scripts/yt_fast/` フォルダごと別の場所へ移動するか削除します。
 - **タスクバーボタン・ホイール音量調整を無効にする場合**：`portable_config/scripts/taskbar_thumbbar/` フォルダごと別の場所へ移動するか削除します。
+- **Anime4K 4K スクリーンショット（`anime4k_shot`）を無効にする場合**：`portable_config/scripts/anime4k_shot/` フォルダを移動または削除し、`input.conf` の `s` を `screenshot video` へ戻します。
 
 ## ライセンス
 

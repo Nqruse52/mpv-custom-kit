@@ -1,0 +1,30 @@
+[package]
+name = "anime4k_shot"
+version = "1.0.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "anime4k_4k"
+path = "src/bin/anime4k_4k.rs"
+required-features = ["cli"]
+
+[features]
+default = []
+cli = ["dep:image"]
+
+[dependencies]
+wgpu = { version = "31.0.1", default-features = false, features = ["std", "dx12", "vulkan", "wgsl", "glsl"] }
+pollster = "0.4"
+shiguredo_svt_av1 = "2026.2.0"
+avif-serialize = "0.8.9"
+webp = { version = "0.3.1", default-features = false }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"], optional = true }
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+panic = "abort"

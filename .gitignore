@@ -22,6 +22,9 @@ tmp_dl/
 portable_config/scripts/taskbar_thumbbar/taskbar_thumbbar.dll
 /tools/yt_fast/target/
 portable_config/scripts/yt_fast/yt_fast.dll
+/tools/anime4k_shot/target/
+portable_config/scripts/anime4k_shot/anime4k_shot.dll
+portable_config/script-opts/anime4k_shot.json
 
 # OS files
 .DS_Store

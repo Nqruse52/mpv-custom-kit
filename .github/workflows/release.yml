@@ -31,6 +31,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           cargo build --release --manifest-path "tools/taskbar_thumbbar/Cargo.toml"
           cargo build --release --manifest-path "tools/yt_fast/Cargo.toml"
+          cargo build --release --manifest-path "tools/anime4k_shot/Cargo.toml"
 
       - name: Download latest mpv and yt-dlp
         shell: pwsh
@@ -76,6 +77,7 @@ jobs:
           Copy-Item -Path "portable_config" -Destination $pkgDir -Recurse -Force
           Copy-Item -Path "tools/taskbar_thumbbar/target/release/taskbar_thumbbar.dll" -Destination (Join-Path $pkgDir "portable_config/scripts/taskbar_thumbbar/taskbar_thumbbar.dll") -Force
           Copy-Item -Path "tools/yt_fast/target/release/yt_fast.dll" -Destination (Join-Path $pkgDir "portable_config/scripts/yt_fast/yt_fast.dll") -Force
+          Copy-Item -Path "tools/anime4k_shot/target/release/anime4k_shot.dll" -Destination (Join-Path $pkgDir "portable_config/scripts/anime4k_shot/anime4k_shot.dll") -Force
           Copy-Item -Path "installer" -Destination $pkgDir -Recurse -Force
           Copy-Item -Path "licenses" -Destination $pkgDir -Recurse -Force
           Copy-Item -Path "mpv-register.bat", "mpv-unregister.bat", "updater.bat", "LICENSE", "THIRD_PARTY_LICENSES.txt" -Destination $pkgDir -Force
