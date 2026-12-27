@@ -10,21 +10,22 @@ deno.exe
 7z/
 
 # Local docs, screenshots, runtime data
-doc/
+vendor/doc/
 screenshots/
-portable_config/watch_later/
 *.log
+local.conf
+local-*.conf
+local-window-presets.json
+custom/config/script-opts/anime4k_shot.json
 
 # Build / packaging temporary directory
 dist_pkg/
 tmp_dl/
-/tools/taskbar_thumbbar/target/
-portable_config/scripts/taskbar_thumbbar/taskbar_thumbbar.dll
-/tools/yt_fast/target/
-portable_config/scripts/yt_fast/yt_fast.dll
-/tools/anime4k_shot/target/
-portable_config/scripts/anime4k_shot/anime4k_shot.dll
-portable_config/script-opts/anime4k_shot.json
+/custom/tools/target/
+/custom/tools/*/target/
+/custom/scripts/taskbar_thumbbar/taskbar_thumbbar.dll
+/custom/scripts/yt_fast/yt_fast.dll
+/custom/scripts/anime4k_shot/anime4k_shot.dll
 
 # OS files
 .DS_Store

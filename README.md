@@ -21,7 +21,7 @@ Windows 向けのポータブル `mpv` カスタム構成です。`uosc` ベー�
 - **Anime4K が ON の状態で `s` キーを押すと**、ウィンドウサイズに依存せず、内蔵の `anime4k_shot`（Vulkan / DirectX 12 自動対応）により字幕・UI なしで **Anime4K 反映済みの 4K 画像** を裏スレッドで高速保存します（YouTube 再生にも対応、mpv 終了時も未完了分を保存し切ってから終了）。
 - 初期設定は「単体ループ ON / フォルダ連続再生 OFF」です。`p` キーまたは右側ボタンで切り替えられます。
 - マウスカーソルを 3 秒動かさないと UI は自動的に非表示になります。
-- YouTube の URL を開くと、内蔵の `yt_fast`（InnerTube + ローカル先読みプロキシ）で高速再生を試みます。非対応の動画や他サイトは自動で `yt-dlp` にフォールバックします。
+- **YouTube 高速再生**：YouTube URL を開くと、内蔵の `yt_fast`（`yt_stream_engine`：InnerTube + ローカル 4 並列先読みプロキシ）で高速再生し、再生開始後に裏スレッドで複数字幕・日本語自動翻訳を後付けします。`--ytdl-format`（解像度指定・単体ストリーム）、`--no-video`（音声のみ）、`--script-opts-append=yt_fast-sub=no`（字幕取得スキップ）、`--script-opts-append=yt_fast-enabled=no`（全体無効化）に対応し、非対応動画や他サイトは自動で `yt-dlp` にフォールバックします。
 
 ### 主な UI・独自操作
 
@@ -96,9 +96,17 @@ Windows 向けのポータブル `mpv` カスタム構成です。`uosc` ベー�
 
 ## カスタマイズ・編集方法
 
-設定ファイルはいずれもメモ帳などのテキストエディタで編集できます。変更を反映するには `mpv` を再起動してください。
+配布 ZIP を展開した状態では `portable_config/` 配下の設定ファイルやスクリプトをメモ帳などのテキストエディタで編集できます（変更を反映するには `mpv` を再起動してください）。
+また、本リポジトリ内では保守しやすさのため次のように分離しており、GitHub Actions（`.github/workflows/release.yml`）が `vendor/` の上に `custom/` を重ねて配布 ZIP の `portable_config/` を組み立てます。
 
-### ショートカットキーの変更（`portable_config/input.conf`）
+- `custom/config/`：`mpv.conf` / `input.conf` / `script-opts/`
+- `custom/scripts/`：自作スクリプト、`uosc/` の改造・追加ファイルのみ（11 ファイル）
+- `custom/tools/`：ネイティブ DLL と共通クレート（`yt_stream_engine` / `yt_fast` / `anime4k_shot` / `taskbar_thumbbar`）
+- `vendor/`：無改造の外部・公式ファイル（`uosc` 本体、`thumbfast.lua`、フォント、Anime4K シェーダー、ライセンス、更新スクリプト等）
+
+※ `mpv.conf` 末尾の `[default]` 下で `include=~~/local.conf` を読み込むため、個人用の上書き設定は `portable_config/local.conf` に分離できます（ファイルが存在しない場合は無視されます）。
+
+### ショートカットキーの変更（配布版：`portable_config/input.conf` / リポジトリ：`custom/config/input.conf`）
 
 1 行ごとに `キー コマンド` の形式で記述します。無効化したいキーは `ignore` を指定します。
 
@@ -120,24 +128,24 @@ f cycle fullscreen
 | 対象 | ファイル |
 |---|---|
 | Space / 左クリック長押しで 2 倍速 | `portable_config/scripts/hold_speed.lua` |
-| `p` / `P`（単体ループ / フォルダ連続再生） | `portable_config/scripts/autoload_toggle.lua` |
+| `p` / `P`（単体ループ / フォルダ連続再生） | `input.conf`（本体は `scripts/autoload_toggle.lua`） |
 | `a` / `A` / `u` / `U`（Anime4K 切り替え） | `portable_config/scripts/anime4k_toggle.lua` |
 
-### 基本設定の変更（`portable_config/mpv.conf`）
+### 基本設定の変更（配布版：`portable_config/mpv.conf` / リポジトリ：`custom/config/mpv.conf`）
 
 | 項目 | 設定例 | 説明 |
 |---|---|---|
 | 初期ウィンドウサイズ | `window-scale=0.7` | 起動時の倍率（`0.5`〜`1.0` など） |
 | 枠なし表示 | `border=no` | `yes` にすると通常のタイトルバー付き |
 | 単体ループ | `loop-file=inf` | `no` にすると再生終了後に停止 |
-| 初期音量 / 上限 | `volume=70` / `volume-max=250` | 起動時の音量とブースト上限（%） |
+| 初期音量 / 上限 | `volume=70` / `volume-max=150` | 起動時の音量とブースト上限（%） |
 | 字幕の初期表示 | `sub-visibility=no` | `yes` にすると起動時から表示 |
 | 字幕背景枠 | `sub-border-style=background-box` | `outline-and-shadow` にすると通常の縁取り |
 | スクショ保存先 | `screenshot-directory=~~/../screenshots` | 任意のフォルダパスに変更可能 |
 | スクショ形式 | `screenshot-format=webp` | 左上メニュー `Screenshot format` から WebP / 10-bit AVIF を切替・自動保存可能 |
 | カーソル自動非表示 | `cursor-autohide=3000` | ミリ秒単位（`3000` = 3 秒） |
 
-### UI 設定の変更（`portable_config/script-opts/`）
+### UI 設定の変更（配布版：`portable_config/script-opts/` / リポジトリ：`custom/config/script-opts/`）
 
 - **`uosc.conf`**：UI 全体の見た目や動作
   - `timeline_size=35`（シークバーの太さ）
@@ -148,15 +156,15 @@ f cycle fullscreen
 - **`stats.conf`**：`i` / `v` キーで表示される再生統計の見た目
 - **`anime4k_shot.json`**：メニューから形式を切り替えると自動生成され、画質（`webp_quality` / `avif_crf`）や圧縮レベル（`webp_compression` / `avif_preset`）を細かく調整可能
 
-### 機能の有効・無効切り替え（`portable_config/scripts/`）
+### 機能の有効・無効切り替え（配布版：`portable_config/scripts/` / リポジトリ：`custom/scripts/`）
 
 不要なスクリプトは、ファイルを削除するか拡張子を `.lua.disabled` に変更すると無効化できます。
 
-- **YouTube 高速再生（`yt_fast`）を無効にして常に `yt-dlp` を使う場合**：`portable_config/scripts/yt_fast/` フォルダごと別の場所へ移動するか削除します。
+- **YouTube 高速再生（`yt_fast`）を無効にして常に `yt-dlp` を使う場合**：`portable_config/scripts/yt_fast/` フォルダごと別の場所へ移動するか削除します（一時的な無効化は `--script-opts-append=yt_fast-enabled=no`）。
 - **タスクバーボタン・ホイール音量調整を無効にする場合**：`portable_config/scripts/taskbar_thumbbar/` フォルダごと別の場所へ移動するか削除します。
 - **Anime4K 4K スクリーンショット（`anime4k_shot`）を無効にする場合**：`portable_config/scripts/anime4k_shot/` フォルダを移動または削除し、`input.conf` の `s` を `screenshot video` へ戻します。
 
 ## ライセンス
 
-- 本リポジトリのオリジナル設定・カスタムスクリプト・改変箇所は [MIT License](LICENSE) の下で提供されます。
-- 同梱しているサードパーティコンポーネント（`uosc`、`thumbfast`、`Anime4K`、`mpv-winbuild` の `updater.ps1`、および Release zip に同梱される `mpv` / `yt-dlp`）のライセンス表記・全文は [THIRD_PARTY_LICENSES.txt](THIRD_PARTY_LICENSES.txt) と `licenses/` を参照してください。
+- 本リポジトリのオリジナル設定・カスタムスクリプト・改変箇所は [MIT License](vendor/root/LICENSE) の下で提供されます。
+- 同梱しているサードパーティコンポーネント（`uosc`、`thumbfast`、`Anime4K`、`mpv-winbuild` の `updater.ps1`、および Release zip に同梱される `mpv` / `yt-dlp`）のライセンス表記・全文は [THIRD_PARTY_LICENSES.txt](vendor/root/THIRD_PARTY_LICENSES.txt) と `vendor/root/licenses/` を参照してください。

@@ -1,0 +1,10 @@
+[package]
+name = "yt_fast"
+version = "1.2.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+yt_stream_engine = { path = "../yt_stream_engine" }

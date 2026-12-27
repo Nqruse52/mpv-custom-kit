@@ -1,0 +1,20 @@
+[workspace]
+resolver = "2"
+members = [
+    "anime4k_shot",
+    "taskbar_thumbbar",
+    "yt_stream_engine",
+    "yt_fast",
+]
+
+[profile.release]
+opt-level = 3
+lto = true
+strip = true
+panic = "abort"
+
+[profile.release.package.taskbar_thumbbar]
+opt-level = "s"
+
+[profile.release.package.yt_fast]
+opt-level = "s"
