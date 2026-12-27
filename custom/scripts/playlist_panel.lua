@@ -1190,5 +1190,5 @@ end
 
 mp.add_timeout(5, prune_bgra_cache_async)
 
-mp.add_key_binding("p", "toggle", toggle_panel)
-mp.add_key_binding("P", "toggle_upper", toggle_panel)
+-- Bind via input.conf to avoid colliding with autoload_toggle defaults.
+mp.add_key_binding(nil, "toggle", toggle_panel)

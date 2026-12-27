@@ -163,6 +163,7 @@ f cycle fullscreen
 - **YouTube 高速再生（`yt_fast`）を無効にして常に `yt-dlp` を使う場合**：`portable_config/scripts/yt_fast/` フォルダごと別の場所へ移動するか削除します（一時的な無効化は `--script-opts-append=yt_fast-enabled=no`）。
 - **タスクバーボタン・ホイール音量調整を無効にする場合**：`portable_config/scripts/taskbar_thumbbar/` フォルダごと別の場所へ移動するか削除します。
 - **Anime4K 4K スクリーンショット（`anime4k_shot`）を無効にする場合**：`portable_config/scripts/anime4k_shot/` フォルダを移動または削除し、`input.conf` の `s` を `screenshot video` へ戻します。
+- **任意機能（既定はキー未割り当て）**：`right_click_action.lua`（未読み込み時の右クリック貼り付け再生）と `playlist_panel.lua`（右側サムネイル付きプレイリストパネル）を同梱しています。使いたい場合は `input.conf`（または `local.conf` 構成の個人設定）で `script-binding right_click_action/right-click-action` / `script-binding playlist_panel/toggle` を割り当ててください。
 
 ## ライセンス
 

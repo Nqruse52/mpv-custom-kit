@@ -581,11 +581,12 @@ function Upgrade-Mpv {
 }
 
 function Upgrade-Ytplugin {
-    if (Check-Ytplugin-In-System) {
+    $yt = Check-Ytplugin
+    # Update bundled yt-dlp.exe even when another copy exists in PATH (yt_fast prefers the bundled binary).
+    if ((-not $yt) -and (Check-Ytplugin-In-System)) {
         Write-Host "yt-dlp.exe or youtube-dl.exe already exists in your system, skip the update check." -ForegroundColor Green
         return
     }
-    $yt = Check-Ytplugin
     if ($yt) {
         $latest_release = Get-Latest-Ytplugin((Get-Item $yt).BaseName)
         if ((& $yt --version) -match ($latest_release)) {
